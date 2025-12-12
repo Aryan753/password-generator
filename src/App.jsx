@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./App.css";
 
 function App() {
@@ -6,6 +6,8 @@ function App() {
   const [length, setLength] = useState(8);
   const [numAllowed, setNumAllowed] = useState(false);
   const [charAllowed, setCharAllowed] = useState(false);
+
+  const  passwordRef=useRef(null);
 
   const passwordGenerate = useCallback(() => {
     let pass = "";
@@ -21,20 +23,27 @@ function App() {
 
     setPassword(pass);
   }, [length, numAllowed, charAllowed]);
+  const passwordcopytoclipboard = useCallback(() => {
+    passwordRef.current?.select();
+    window.navigator.clipboard.writeText(password);
+  },[password])
 
   useEffect(() => {
     passwordGenerate();
-  }, [passwordGenerate]);
+  }, [length,numAllowed,charAllowed,passwordGenerate]);
 
   return (
     <>
       <div>
         <h2>Password Generator</h2>
 
-        <input type="text" value={password} readOnly />
-        <button>copy</button>
+        <input type="text" 
+        value={password}
+         readOnly 
+          ref={passwordRef} />
+        <button
+        onClick={passwordcopytoclipboard}>copy</button>
 
-        {/* Range input for length */}
         <div style={{ marginTop: "10px" }}>
           <label>Password Length: {length}</label>
           <input
